@@ -1,0 +1,10 @@
+target/
+*.iml
+.idea/*
+!.idea/runConfigurations/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.DS_Store
+SPEC.md
