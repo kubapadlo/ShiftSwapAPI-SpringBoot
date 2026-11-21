@@ -14,8 +14,17 @@ spring:
 
   # ------flyway------
   flyway:
-    enabled: truef
+    enabled: true
     locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  cookie-secure: ${COOKIE_SECURE}
+  cors-allowed-origin: ${CORS_ALLOWED_ORIGIN}
+  manager:
+    email: ${MANAGER_EMAIL}
+    password: ${MANAGER_PASSWORD}
 
 springdoc:
   swagger-ui:
