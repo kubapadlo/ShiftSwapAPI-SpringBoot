@@ -12,6 +12,16 @@ spring:
     hibernate:
       ddl-auto: validate
 
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+
   # ------flyway------
   flyway:
     enabled: true
