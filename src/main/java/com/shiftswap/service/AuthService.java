@@ -16,13 +16,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
 public class AuthService {
 
-    private static final long REFRESH_TOKEN_DAYS = 7;
+    public static final Duration REFRESH_TOKEN_TTL = Duration.ofDays(7);
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -42,11 +43,7 @@ public class AuthService {
         if (userRepository.existsByEmail(request.email())) {
             throw new BusinessException("Email is already registered");
         }
-        User user = new User();
-        user.setEmail(request.email());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setName(request.name());
-        user.setRole(Role.EMPLOYEE);
+        User user = new User(request.email(), passwordEncoder.encode(request.password()), request.name(), Role.EMPLOYEE);
         userRepository.save(user);
         return toResponse(user);
     }
@@ -89,7 +86,7 @@ public class AuthService {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUser(user);
         refreshToken.setToken(UUID.randomUUID().toString());
-        refreshToken.setExpiresAt(LocalDateTime.now().plusDays(REFRESH_TOKEN_DAYS));
+        refreshToken.setExpiresAt(LocalDateTime.now().plus(REFRESH_TOKEN_TTL));
         refreshTokenRepository.save(refreshToken);
 
         return new AuthTokens(accessToken, refreshToken.getToken());

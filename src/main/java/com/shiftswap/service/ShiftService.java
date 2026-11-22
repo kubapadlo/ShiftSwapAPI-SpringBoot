@@ -47,11 +47,8 @@ public class ShiftService {
     @CacheEvict(value = "shifts", allEntries = true)
     @Transactional
     public ShiftResponse createShift(ShiftRequest request) {
-        validateTimes(request);
         Shift shift = new Shift();
-        shift.setEmployee(findEmployee(request.employeeId()));
-        shift.setStartsAt(request.startsAt());
-        shift.setEndsAt(request.endsAt());
+        applyRequest(shift, request);
         shiftRepository.save(shift);
         return toResponse(shift);
     }
@@ -59,11 +56,8 @@ public class ShiftService {
     @CacheEvict(value = "shifts", allEntries = true)
     @Transactional
     public ShiftResponse updateShift(Long id, ShiftRequest request) {
-        validateTimes(request);
         Shift shift = findShift(id);
-        shift.setEmployee(findEmployee(request.employeeId()));
-        shift.setStartsAt(request.startsAt());
-        shift.setEndsAt(request.endsAt());
+        applyRequest(shift, request);
         return toResponse(shift);
     }
 
@@ -74,10 +68,13 @@ public class ShiftService {
         shiftRepository.delete(shift);
     }
 
-    private void validateTimes(ShiftRequest request) {
+    private void applyRequest(Shift shift, ShiftRequest request) {
         if (!request.endsAt().isAfter(request.startsAt())) {
             throw new BusinessException("endsAt must be after startsAt");
         }
+        shift.setEmployee(findEmployee(request.employeeId()));
+        shift.setStartsAt(request.startsAt());
+        shift.setEndsAt(request.endsAt());
     }
 
     private Shift findShift(Long id) {

@@ -33,11 +33,6 @@ public class ManagerInitializer implements CommandLineRunner {
         if (userRepository.existsByEmail(managerEmail)) {
             return;
         }
-        User manager = new User();
-        manager.setEmail(managerEmail);
-        manager.setPasswordHash(passwordEncoder.encode(managerPassword));
-        manager.setName("Manager");
-        manager.setRole(Role.MANAGER);
-        userRepository.save(manager);
+        userRepository.save(new User(managerEmail, passwordEncoder.encode(managerPassword), "Manager", Role.MANAGER));
     }
 }

@@ -39,12 +39,8 @@ class ShiftNPlusOneTest {
     @BeforeEach
     void createThreeShiftsForThreeEmployees() {
         for (int i = 1; i <= 3; i++) {
-            User employee = new User();
-            employee.setEmail("n-plus-one-" + i + "@test.dev");
-            employee.setPasswordHash("hash");
-            employee.setName("Employee " + i);
-            employee.setRole(Role.EMPLOYEE);
-            userRepository.save(employee);
+            User employee = userRepository.save(
+                    new User("n-plus-one-" + i + "@test.dev", "hash", "Employee " + i, Role.EMPLOYEE));
 
             Shift shift = new Shift();
             shift.setEmployee(employee);

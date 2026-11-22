@@ -12,12 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -43,7 +38,8 @@ public class AuthController {
     @Operation(summary = "Log in and receive tokens in HttpOnly cookies")
     public ResponseEntity<Void> login(@Valid @RequestBody LoginRequest request) {
         AuthTokens tokens = authService.login(request);
-        return responseWithCookies(tokens);
+        return responseWithCookies(cookieUtil.accessTokenCookie(tokens.accessToken()),
+                cookieUtil.refreshTokenCookie(tokens.refreshToken()));
     }
 
     @PostMapping("/refresh")
@@ -51,7 +47,8 @@ public class AuthController {
     public ResponseEntity<Void> refresh(
             @CookieValue(name = CookieUtil.REFRESH_TOKEN_COOKIE, required = false) String refreshToken) {
         AuthTokens tokens = authService.refresh(refreshToken);
-        return responseWithCookies(tokens);
+        return responseWithCookies(cookieUtil.accessTokenCookie(tokens.accessToken()),
+                cookieUtil.refreshTokenCookie(tokens.refreshToken()));
     }
 
     @PostMapping("/logout")
@@ -59,16 +56,13 @@ public class AuthController {
     public ResponseEntity<Void> logout(
             @CookieValue(name = CookieUtil.REFRESH_TOKEN_COOKIE, required = false) String refreshToken) {
         authService.logout(refreshToken);
-        return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookieUtil.clearAccessTokenCookie())
-                .header(HttpHeaders.SET_COOKIE, cookieUtil.clearRefreshTokenCookie())
-                .build();
+        return responseWithCookies(cookieUtil.clearAccessTokenCookie(), cookieUtil.clearRefreshTokenCookie());
     }
 
-    private ResponseEntity<Void> responseWithCookies(AuthTokens tokens) {
+    private ResponseEntity<Void> responseWithCookies(String accessCookie, String refreshCookie) {
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookieUtil.accessTokenCookie(tokens.accessToken()))
-                .header(HttpHeaders.SET_COOKIE, cookieUtil.refreshTokenCookie(tokens.refreshToken()))
+                .header(HttpHeaders.SET_COOKIE, accessCookie)
+                .header(HttpHeaders.SET_COOKIE, refreshCookie)
                 .build();
     }
 }

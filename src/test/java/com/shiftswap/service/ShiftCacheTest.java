@@ -1,24 +1,17 @@
 package com.shiftswap.service;
 
 import com.shiftswap.dto.ShiftResponse;
+import com.shiftswap.entity.Role;
 import com.shiftswap.entity.Shift;
 import com.shiftswap.entity.User;
 import com.shiftswap.repository.ShiftRepository;
-import com.shiftswap.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
-import org.springframework.data.redis.cache.RedisCacheManager;
-import org.springframework.data.redis.cache.RedisCacheWriter;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,31 +23,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@SpringJUnitConfig(ShiftCacheTest.Config.class)
+@SpringBootTest
+@ActiveProfiles("test")
 class ShiftCacheTest {
-
-    @Configuration
-    @EnableCaching
-    @Import(ShiftService.class)
-    static class Config {
-
-        @Bean
-        RedisConnectionFactory redisConnectionFactory() {
-            return new LettuceConnectionFactory("localhost", 6379);
-        }
-
-        @Bean
-        CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-            RedisCacheWriter writer = RedisCacheWriter.create(connectionFactory, config -> config.immediateWrites());
-            return RedisCacheManager.builder(writer).build();
-        }
-    }
 
     @MockitoBean
     private ShiftRepository shiftRepository;
-
-    @MockitoBean
-    private UserRepository userRepository;
 
     @Autowired
     private ShiftService shiftService;
@@ -69,10 +43,8 @@ class ShiftCacheTest {
 
     @Test
     void secondCallWithSameDatesComesFromCache() {
-        User anna = new User();
-        anna.setName("Anna");
         Shift shift = new Shift();
-        shift.setEmployee(anna);
+        shift.setEmployee(new User("anna@test.dev", "hash", "Anna", Role.EMPLOYEE));
         shift.setStartsAt(LocalDateTime.of(2026, 11, 23, 8, 0));
         shift.setEndsAt(LocalDateTime.of(2026, 11, 23, 16, 0));
         when(shiftRepository.findAllWithEmployee(any(), any())).thenReturn(List.of(shift));

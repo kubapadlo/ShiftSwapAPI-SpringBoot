@@ -1,5 +1,6 @@
 package com.shiftswap.security;
 
+import com.shiftswap.service.AuthService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
@@ -20,11 +21,11 @@ public class CookieUtil {
     }
 
     public String accessTokenCookie(String token) {
-        return buildCookie(ACCESS_TOKEN_COOKIE, token, "/", Duration.ofMinutes(15));
+        return buildCookie(ACCESS_TOKEN_COOKIE, token, "/", JwtService.ACCESS_TOKEN_TTL);
     }
 
     public String refreshTokenCookie(String token) {
-        return buildCookie(REFRESH_TOKEN_COOKIE, token, "/api/auth", Duration.ofDays(7));
+        return buildCookie(REFRESH_TOKEN_COOKIE, token, "/api/auth", AuthService.REFRESH_TOKEN_TTL);
     }
 
     public String clearAccessTokenCookie() {

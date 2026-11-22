@@ -2,6 +2,7 @@ package com.shiftswap.service;
 
 import com.shiftswap.dto.ShiftRequest;
 import com.shiftswap.dto.ShiftResponse;
+import com.shiftswap.entity.Role;
 import com.shiftswap.entity.Shift;
 import com.shiftswap.entity.User;
 import com.shiftswap.exception.BusinessException;
@@ -100,9 +101,7 @@ class ShiftServiceTest {
     }
 
     private User user(String name) {
-        User user = new User();
-        user.setName(name);
-        return user;
+        return new User(name.toLowerCase() + "@test.dev", "hash", name, Role.EMPLOYEE);
     }
 
     private Shift shift(User employee) {

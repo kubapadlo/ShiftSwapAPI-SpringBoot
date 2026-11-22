@@ -9,13 +9,14 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Date;
 
 // ------jwt------
 @Service
 public class JwtService {
 
-    private static final long ACCESS_TOKEN_MINUTES = 15;
+    public static final Duration ACCESS_TOKEN_TTL = Duration.ofMinutes(15);
 
     private final SecretKey key;
 
@@ -25,7 +26,7 @@ public class JwtService {
 
     public String generateAccessToken(String email, Role role) {
         Date now = new Date();
-        Date expiration = new Date(now.getTime() + ACCESS_TOKEN_MINUTES * 60 * 1000);
+        Date expiration = new Date(now.getTime() + ACCESS_TOKEN_TTL.toMillis());
         return Jwts.builder()
                 .subject(email)
                 .claim("role", role.name())
