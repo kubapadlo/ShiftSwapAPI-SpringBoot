@@ -17,3 +17,8 @@ app:
   manager:
     email: manager@shiftswap.dev
     password: test-manager-password
+  r2:
+    endpoint: https://test-account.r2.cloudflarestorage.com
+    access-key-id: test-access-key
+    secret-access-key: test-secret-key
+    bucket: shiftswap-test

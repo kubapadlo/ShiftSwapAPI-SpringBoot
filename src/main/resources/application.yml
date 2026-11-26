@@ -39,6 +39,17 @@ app:
     email: ${MANAGER_EMAIL}
     password: ${MANAGER_PASSWORD}
   weekly-hours-limit: 40
+  r2:
+    endpoint: ${R2_ENDPOINT}
+    access-key-id: ${R2_ACCESS_KEY_ID}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY}
+    bucket: ${R2_BUCKET}
+
+jobrunr:
+  background-job-server:
+    enabled: true
+  dashboard:
+    enabled: false
 
 springdoc:
   swagger-ui:
