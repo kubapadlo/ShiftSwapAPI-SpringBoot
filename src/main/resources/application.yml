@@ -25,6 +25,14 @@ spring:
     redis:
       time-to-live: 10m
 
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: ${GEMINI_MODEL}
+
   # ------flyway------
   flyway:
     enabled: true
@@ -39,6 +47,9 @@ app:
     email: ${MANAGER_EMAIL}
     password: ${MANAGER_PASSWORD}
   weekly-hours-limit: 40
+  opening-hours:
+    opens-at: "08:00"
+    closes-at: "22:00"
   r2:
     endpoint: ${R2_ENDPOINT}
     access-key-id: ${R2_ACCESS_KEY_ID}

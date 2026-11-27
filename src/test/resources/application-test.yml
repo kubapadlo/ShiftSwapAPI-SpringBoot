@@ -9,6 +9,14 @@ spring:
       host: localhost
       port: 6379
 
+  ai:
+    google:
+      genai:
+        api-key: test-gemini-key
+        chat:
+          options:
+            model: test-model
+
 app:
   jwt:
     secret: test-secret-that-is-at-least-32-bytes-long
