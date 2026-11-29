@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 public interface ShiftRepository extends JpaRepository<Shift, Long> {
 
@@ -26,5 +27,6 @@ public interface ShiftRepository extends JpaRepository<Shift, Long> {
 
     List<Shift> findByEmployeeEmailAndStartsAtAfterOrderByStartsAt(String email, LocalDateTime startsAt);
 
-    List<Shift> findByEmployeeEmailAndStartsAtBetween(String email, LocalDateTime from, LocalDateTime to);
+    @Query("select distinct s.employee.id from Shift s where s.startsAt < :to and s.endsAt > :from")
+    Set<Long> findEmployeeIdsWorkingBetween(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 }

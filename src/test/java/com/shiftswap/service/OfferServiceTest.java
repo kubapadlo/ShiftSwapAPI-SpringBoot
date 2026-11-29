@@ -20,13 +20,10 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,46 +50,20 @@ class OfferServiceTest {
 
     @BeforeEach
     void setUp() {
-        offerService = new OfferService(shiftOfferRepository, shiftRepository, userRepository, 40);
+        offerService = new OfferService(shiftOfferRepository, shiftRepository, userRepository);
     }
 
     @Test
-    void takeOfferWithinWeeklyLimitSucceeds() {
-        // Jan ma już 4 zmiany po 8 h = 32 h, przejmuje 8 h -> równo 40 h
-        ShiftOffer offer = openOffer(shift(anna, MONDAY.plusDays(4), 8));
+    void takeOpenOfferSucceeds() {
+        ShiftOffer offer = openOffer(shift(anna, MONDAY, 8));
         when(shiftOfferRepository.findById(1L)).thenReturn(Optional.of(offer));
         when(userRepository.findByEmail("jan@test.dev")).thenReturn(Optional.of(jan));
-        when(shiftRepository.findByEmployeeEmailAndStartsAtBetween(eq("jan@test.dev"), any(), any()))
-                .thenReturn(List.of(
-                        shift(jan, MONDAY, 8),
-                        shift(jan, MONDAY.plusDays(1), 8),
-                        shift(jan, MONDAY.plusDays(2), 8),
-                        shift(jan, MONDAY.plusDays(3), 8)));
 
         OfferResponse result = offerService.takeOffer(1L, "jan@test.dev");
 
         assertEquals(OfferStatus.TAKEN, result.status());
         assertEquals(jan, offer.getTakenBy());
         assertEquals(jan, offer.getShift().getEmployee());
-    }
-
-    @Test
-    void takeOfferOverWeeklyLimitThrows() {
-        // Jan ma już 5 zmian po 8 h = 40 h, kolejne 8 h przekroczy limit
-        ShiftOffer offer = openOffer(shift(anna, MONDAY.plusDays(5), 8));
-        when(shiftOfferRepository.findById(1L)).thenReturn(Optional.of(offer));
-        when(userRepository.findByEmail("jan@test.dev")).thenReturn(Optional.of(jan));
-        when(shiftRepository.findByEmployeeEmailAndStartsAtBetween(eq("jan@test.dev"), any(), any()))
-                .thenReturn(List.of(
-                        shift(jan, MONDAY, 8),
-                        shift(jan, MONDAY.plusDays(1), 8),
-                        shift(jan, MONDAY.plusDays(2), 8),
-                        shift(jan, MONDAY.plusDays(3), 8),
-                        shift(jan, MONDAY.plusDays(4), 8)));
-
-        assertThrows(BusinessException.class, () -> offerService.takeOffer(1L, "jan@test.dev"));
-        assertEquals(OfferStatus.OPEN, offer.getStatus());
-        assertEquals(anna, offer.getShift().getEmployee());
     }
 
     @Test
