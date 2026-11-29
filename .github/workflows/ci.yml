@@ -6,6 +6,12 @@ on: # trigger
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/kubapadlo/shiftswap
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest  # "Daj mi na chwilę do testów VM'ke z Ubuntu”
@@ -30,9 +36,9 @@ jobs:
           - 6379:6379
 
     steps:
-      - uses: actions/checkout@v4 # przygotowania = `uses` = gotowy klocek
+      - uses: actions/checkout@v7 # przygotowania = `uses` = gotowy klocek
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -40,3 +46,94 @@ jobs:
 
       - name: Build and test
         run: ./mvnw -B verify   # wywołanie zwykłej komendy = `run`
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+  docker:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ build-and-test, dependency-scan ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download jar
+        uses: actions/download-artifact@v8
+        with:
+          name: app-jar
+          path: target
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    env:
+      COOLIFY_API_URL: ${{ secrets.COOLIFY_API_URL }}
+      COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      COOLIFY_WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_URL }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: Set IMAGE_TAG in Coolify
+        run: |
+          curl --fail-with-body -sS -X PATCH \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"key\":\"IMAGE_TAG\",\"value\":\"$GITHUB_SHA\"}" \
+            "$COOLIFY_API_URL/api/v1/applications/$COOLIFY_APP_UUID/envs"
+
+      - name: Trigger Coolify deploy
+        run: |
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" \
+            "$COOLIFY_WEBHOOK_URL"
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            info=$(curl -s "$APP_URL/actuator/info" || true)
+            health=$(curl -s "$APP_URL/actuator/health" || true)
+            if echo "$info" | grep -q "\"commit\":\"$GITHUB_SHA\"" && echo "$health" | grep -q '"status":"UP"'; then
+              echo "Wersja $GITHUB_SHA działa"
+              exit 0
+            fi
+            echo "Próba $i/30: nowa wersja jeszcze nie działa"
+            sleep 10
+          done
+          echo "info: $info"
+          echo "health: $health"
+          exit 1
