@@ -141,7 +141,8 @@ The first `deploy` run fails until Coolify is configured – that is expected.
 3. Turn **Auto Deploy off** (*Advanced* tab). GitHub Actions decides when to deploy; otherwise every push would deploy
    twice and before the image exists.
 4. Set the domain of the `app` service to `https://<your-domain>:8080`. The `:8080` tells Coolify which container port
-   to route to; the public URL stays on 443. Do not publish ports for `app`.
+   to route to; the public URL stays on 443. `expose: 8080` in the compose file tells Coolify the port is used, so it
+   does not warn about an unrecognized port. Do not publish ports for `app`.
 5. *Environment Variables* – Coolify lists every `${...}` from the compose file. Fill in:
 
    | Variable               | Value                                                       |
