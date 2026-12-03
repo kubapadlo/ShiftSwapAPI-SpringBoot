@@ -1,10 +1,10 @@
 package com.shiftswap.service;
 
+import com.shiftswap.config.AppProperties;
 import com.shiftswap.dto.AvailabilitySlot;
 import com.shiftswap.exception.AiUnavailableException;
 import com.shiftswap.exception.BusinessException;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -39,10 +39,9 @@ public class AvailabilityParser {
     private final LocalTime closesAt;
 
     public AvailabilityParser(ChatClient.Builder chatClientBuilder,
-                              @Value("${app.opening-hours.opens-at}") String opensAt,
-                              @Value("${app.opening-hours.closes-at}") String closesAt) {
-        this.opensAt = LocalTime.parse(opensAt);
-        this.closesAt = LocalTime.parse(closesAt);
+                              AppProperties properties) {
+        this.opensAt = properties.openingHours().opensAt();
+        this.closesAt = properties.openingHours().closesAt();
         this.chatClient = chatClientBuilder
                 .defaultSystem(SYSTEM_PROMPT.formatted(this.opensAt, this.closesAt))
                 .build();

@@ -1,5 +1,6 @@
 package com.shiftswap.security;
 
+import com.shiftswap.config.TestAppProperties;
 import com.shiftswap.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 // ------unit-test------
 class JwtServiceTest {
 
-    private final JwtService jwtService = new JwtService("test-secret-that-is-at-least-32-bytes-long");
+    private final JwtService jwtService = new JwtService(TestAppProperties.valid());
 
     @Test
     void generatedTokenCanBeRead() {

@@ -6,7 +6,6 @@ package com.shiftswap.config;
 import com.shiftswap.entity.Role;
 import com.shiftswap.entity.User;
 import com.shiftswap.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -20,12 +19,11 @@ public class ManagerInitializer implements CommandLineRunner {
     private final String managerPassword;
 
     public ManagerInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                              @Value("${app.manager.email}") String managerEmail,
-                              @Value("${app.manager.password}") String managerPassword) {
+                              AppProperties properties) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.managerEmail = managerEmail;
-        this.managerPassword = managerPassword;
+        this.managerEmail = properties.manager().email();
+        this.managerPassword = properties.manager().password();
     }
 
     @Override

@@ -48,22 +48,23 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+# Pusty default (${VAR:}) jest celowy: bez niego binder wstawia nierozwiązany placeholder
+# jako tekst "${VAR}", który przechodzi @NotBlank.
 app:
   jwt:
-    secret: ${JWT_SECRET}
-  cookie-secure: ${COOKIE_SECURE}
-  cors-allowed-origin: ${CORS_ALLOWED_ORIGIN}
+    secret: ${JWT_SECRET:}
+  cors-allowed-origin: ${CORS_ALLOWED_ORIGIN:}
   manager:
-    email: ${MANAGER_EMAIL}
-    password: ${MANAGER_PASSWORD}
+    email: ${MANAGER_EMAIL:}
+    password: ${MANAGER_PASSWORD:}
   opening-hours:
     opens-at: "08:00"
     closes-at: "22:00"
   r2:
-    endpoint: ${R2_ENDPOINT}
-    access-key-id: ${R2_ACCESS_KEY_ID}
-    secret-access-key: ${R2_SECRET_ACCESS_KEY}
-    bucket: ${R2_BUCKET}
+    endpoint: ${R2_ENDPOINT:}
+    access-key-id: ${R2_ACCESS_KEY_ID:}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+    bucket: ${R2_BUCKET:}
 
 jobrunr:
   background-job-server:

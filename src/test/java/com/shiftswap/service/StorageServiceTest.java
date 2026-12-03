@@ -1,5 +1,6 @@
 package com.shiftswap.service;
 
+import com.shiftswap.config.TestAppProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,7 +40,7 @@ class StorageServiceTest {
 
     @BeforeEach
     void setUp() {
-        storageService = new StorageService(s3Client, s3Presigner, "shiftswap-test");
+        storageService = new StorageService(s3Client, s3Presigner, TestAppProperties.valid());
     }
 
     @Test

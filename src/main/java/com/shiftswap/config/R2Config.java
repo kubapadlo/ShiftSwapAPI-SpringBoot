@@ -1,6 +1,5 @@
 package com.shiftswap.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -19,12 +18,10 @@ public class R2Config {
     private final String accessKeyId;
     private final String secretAccessKey;
 
-    public R2Config(@Value("${app.r2.endpoint}") String endpoint,
-                    @Value("${app.r2.access-key-id}") String accessKeyId,
-                    @Value("${app.r2.secret-access-key}") String secretAccessKey) {
-        this.endpoint = endpoint;
-        this.accessKeyId = accessKeyId;
-        this.secretAccessKey = secretAccessKey;
+    public R2Config(AppProperties properties) {
+        this.endpoint = properties.r2().endpoint();
+        this.accessKeyId = properties.r2().accessKeyId();
+        this.secretAccessKey = properties.r2().secretAccessKey();
     }
 
     @Bean

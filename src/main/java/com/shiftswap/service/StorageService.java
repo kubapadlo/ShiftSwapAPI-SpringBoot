@@ -1,6 +1,6 @@
 package com.shiftswap.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.shiftswap.config.AppProperties;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -18,10 +18,10 @@ public class StorageService {
     private final S3Presigner s3Presigner;
     private final String bucket;
 
-    public StorageService(S3Client s3Client, S3Presigner s3Presigner, @Value("${app.r2.bucket}") String bucket) {
+    public StorageService(S3Client s3Client, S3Presigner s3Presigner, AppProperties properties) {
         this.s3Client = s3Client;
         this.s3Presigner = s3Presigner;
-        this.bucket = bucket;
+        this.bucket = properties.r2().bucket();
     }
 
     public void upload(String key, byte[] bytes, String contentType) {

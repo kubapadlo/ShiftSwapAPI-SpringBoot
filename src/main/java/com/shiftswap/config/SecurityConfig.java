@@ -3,7 +3,6 @@ package com.shiftswap.config;
 import com.shiftswap.security.JwtAuthFilter;
 import com.shiftswap.security.JwtService;
 import com.shiftswap.security.RateLimitFilter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -30,9 +29,9 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final String corsAllowedOrigin;
 
-    public SecurityConfig(JwtService jwtService, @Value("${app.cors-allowed-origin}") String corsAllowedOrigin) {
+    public SecurityConfig(JwtService jwtService, AppProperties properties) {
         this.jwtService = jwtService;
-        this.corsAllowedOrigin = corsAllowedOrigin;
+        this.corsAllowedOrigin = properties.corsAllowedOrigin();
     }
 
     @Bean
